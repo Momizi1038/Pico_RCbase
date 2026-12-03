@@ -34,8 +34,8 @@ set(BLUEPAD32_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../pico/bluepad32)
 
 add_executable(Motor_Control_test Motor_Control_test.c
     # ${BLUEPAD32_ROOT}/src/main/main.c 
-    my_platform.c
-    motor_control.c
+    my_platform.cpp
+    motor_control.cpp
     ${BTSTACK_MISSING_SOURCES})
 
 # PICO_BOARD should be set to 'pico_w', 'pico2_w' or not set at all.

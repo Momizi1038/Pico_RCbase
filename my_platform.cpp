@@ -106,7 +106,7 @@ static uni_error_t my_platform_on_device_ready(uni_hid_device_t* d) {
 static void my_platform_on_controller_data(uni_hid_device_t* d, uni_controller_t* ctl) {
     static uint8_t leds = 0;
     static uint8_t enabled = true;
-    static uni_controller_t prev = {0};
+    static uni_controller_t prev = {};
     uni_gamepad_t* gp;
 
     // Used to prevent spamming the log, but should be removed in production.
@@ -151,42 +151,7 @@ static void my_platform_on_controller_data(uni_hid_device_t* d, uni_controller_t
                 motor_turn(false,0);
                 motor_turn(true,0);
             }
-            
-
-            // // Debugging
-            // // Axis ry: control rumble
-            // if ((gp->buttons & BUTTON_A) && d->report_parser.play_dual_rumble != NULL) {
-            //     d->report_parser.play_dual_rumble(d, 0 /* delayed start ms */, 250 /* duration ms */,
-            //                                       128 /* weak magnitude */, 0 /* strong magnitude */);
-            // }
-
-            // if ((gp->buttons & BUTTON_B) && d->report_parser.play_dual_rumble != NULL) {
-            //     d->report_parser.play_dual_rumble(d, 0 /* delayed start ms */, 250 /* duration ms */,
-            //                                       0 /* weak magnitude */, 128 /* strong magnitude */);
-            // }
-            // // Buttons: Control LEDs On/Off
-            // if ((gp->buttons & BUTTON_X) && d->report_parser.set_player_leds != NULL) {
-            //     d->report_parser.set_player_leds(d, leds++ & 0x0f);
-            // }
-            // // Axis: control RGB color
-            // if ((gp->buttons & BUTTON_Y) && d->report_parser.set_lightbar_color != NULL) {
-            //     uint8_t r = (gp->axis_x * 256) / 512;
-            //     uint8_t g = (gp->axis_y * 256) / 512;
-            //     uint8_t b = (gp->axis_rx * 256) / 512;
-            //     d->report_parser.set_lightbar_color(d, r, g, b);
-            // }
-
-            // // Toggle Bluetooth connections
-            // if ((gp->buttons & BUTTON_SHOULDER_L) && enabled) {
-            //     logi("*** Disabling Bluetooth connections\n");
-            //     uni_bt_stop_scanning_safe();
-            //     enabled = false;
-            // }
-            // if ((gp->buttons & BUTTON_SHOULDER_R) && !enabled) {
-            //     logi("*** Enabling Bluetooth connections\n");
-            //     uni_bt_start_scanning_and_autoconnect_safe();
-            //     enabled = true;
-            // }
+        
             break;
         case UNI_CONTROLLER_CLASS_BALANCE_BOARD:
             // Do something
@@ -260,7 +225,7 @@ static void trigger_event_on_gamepad(uni_hid_device_t* d) {
 //
 // Entry Point
 //
-struct uni_platform* get_my_platform(void) {
+extern "C" struct uni_platform* get_my_platform(void) {
     static struct uni_platform plat = {
         .name = "My Platform",
         .init = my_platform_init,
@@ -269,9 +234,9 @@ struct uni_platform* get_my_platform(void) {
         .on_device_connected = my_platform_on_device_connected,
         .on_device_disconnected = my_platform_on_device_disconnected,
         .on_device_ready = my_platform_on_device_ready,
-        .on_oob_event = my_platform_on_oob_event,
         .on_controller_data = my_platform_on_controller_data,
         .get_property = my_platform_get_property,
+        .on_oob_event = my_platform_on_oob_event,
     };
 
     return &plat;

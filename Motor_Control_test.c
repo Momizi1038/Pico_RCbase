@@ -37,9 +37,6 @@ int main() {
     // Initialize BP32
     uni_init(0, NULL);
 
-    //pwmスタート
-    motor_setting();
-
     // Does not return.
     btstack_run_loop_execute();
 
