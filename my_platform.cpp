@@ -15,6 +15,13 @@
 bool click_ps = false;
 bool turn_mode = false;
 
+#define MOTOR_R_A 10
+#define MOTOR_R_B 11
+
+#define MAX_SPEED 500
+#define DIV_MOTOR 10
+MotorPWM motor1;
+
 // Sanity check
 #ifndef CONFIG_BLUEPAD32_PLATFORM_CUSTOM
 #error "Pico W must use BLUEPAD32_PLATFORM_CUSTOM"
@@ -48,6 +55,8 @@ static void my_platform_init(int argc, const char** argv) {
 
     uni_gamepad_set_mappings(&mappings);
 #endif
+
+    motor1.MotorPWM_init(MOTOR_R_A, MOTOR_R_B, MAX_SPEED, DIV_MOTOR);
 }
 
 static void my_platform_on_init_complete(void) {
@@ -145,11 +154,21 @@ static void my_platform_on_controller_data(uni_hid_device_t* d, uni_controller_t
 
             //モーター制御
             if(turn_mode){
-                motor_turn(false,-(gp->axis_ry));
-                motor_turn(true,-(gp->axis_y));
+                static int speed = 0;
+                speed = gp->axis_ry;
+                if(speed > -40 && speed < 40)motor1.set_duty(0,0);
+
+                if(speed > 0){
+                    motor1.set_duty(0,speed);
+                }else{
+                    motor1.set_duty(-speed,0);
+                }
+                // motor_turn(false,-(gp->axis_ry));
+                // motor_turn(true,-(gp->axis_y));
             }else{
-                motor_turn(false,0);
-                motor_turn(true,0);
+                // motor_turn(false,0);
+                // motor_turn(true,0);
+                motor1.set_duty(0,0);
             }
         
             break;

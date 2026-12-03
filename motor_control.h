@@ -25,11 +25,12 @@ class MotorPWM {
 private:
     uint motor_slice;
 public:
-    MotorPWM(uint in1_pin, uint in2_pin, uint16_t max_count, uint8_t div);
+    MotorPWM(void);
+    bool MotorPWM_init(uint in1_pin, uint in2_pin, uint16_t max_count, uint8_t div);
     
     void set_duty(uint16_t a_count, uint16_t b_count);
     void start_turn(void);
     void stop_turn(void);
-}
+};
 
 #endif // MOTOR_CONTROL_H

@@ -9,7 +9,7 @@
 
 #include "sdkconfig.h"
 
-#include "motor_control.h"
+//#include "motor_control.h"
 
 // Sanity check
 #ifndef CONFIG_BLUEPAD32_PLATFORM_CUSTOM
