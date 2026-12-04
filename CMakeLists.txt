@@ -32,12 +32,6 @@ project(MiniRobo_Motor_Control C CXX ASM)
 
 set(BLUEPAD32_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../pico/bluepad32)
 
-add_executable(MiniRobo_Motor_Control Motor_Control_main.c
-    # ${BLUEPAD32_ROOT}/src/main/main.c 
-    my_platform.cpp
-    motor_control.cpp
-    ${BTSTACK_MISSING_SOURCES})
-
 # PICO_BOARD should be set to 'pico_w', 'pico2_w' or not set at all.
 if(DEFINED PICO_BOARD)
     message(DEBUG, "Using PICO_BOARD ${PICO_BOARD}")
@@ -46,13 +40,16 @@ else()
     set(PICO_BOARD "pico_w")
 endif()
 
-# Use the BTstack revision that accompanies Bluepad32.
-set(BTSTACK_ROOT ${BLUEPAD32_ROOT}/external/btstack)
+if(NOT DEFINED BTSTACK_ROOT)
+    set(BTSTACK_ROOT ${BLUEPAD32_ROOT}/external/btstack)
+endif()
+message(STATUS "Using BTSTACK_ROOT: ${BTSTACK_ROOT}")
 set(PICO_BTSTACK_PATH ${BTSTACK_ROOT})
 if(EXISTS "${BTSTACK_ROOT}/src/hci_event_builder.c")
-    set(BTSTACK_MISSING_SOURCES "${BTSTACK_ROOT}/src/hci_event_builder.c")
+    set(BTSTACK_MISSING_SOURCES
+        ${BTSTACK_ROOT}/src/hci_event_builder.c
+    )
 endif()
-# The Pico SDK BTstack integration must support this BTstack revision.
 
 # initialize the SDK based on PICO_SDK_PATH
 # note: this must happen before project()
@@ -60,6 +57,11 @@ endif()
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
+
+add_executable(${PROJECT_NAME} Motor_Control_main.c
+    my_platform.cpp
+    motor_control.cpp
+    ${BTSTACK_MISSING_SOURCES})
 
 # initialize the Raspberry Pi Pico SDK
 pico_sdk_init()
@@ -75,11 +77,11 @@ if(NOT EXISTS "${PICO_BTSTACK_PATH}/src/ble/gatt-service/hids_client.c"
         "${BTSTACK_BLE_SOURCES}")
 endif()
 
-pico_set_program_name(MiniRobo_Motor_Control "MiniRobo_Motor_Control")
-pico_set_program_version(MiniRobo_Motor_Control "0.1")
+pico_set_program_name(${PROJECT_NAME} "${PROJECT_NAME}")
+pico_set_program_version(${PROJECT_NAME} "0.1")
 # Modify the below lines to enable/disable output over UART/USB
-pico_enable_stdio_uart(MiniRobo_Motor_Control 0)
-pico_enable_stdio_usb(MiniRobo_Motor_Control 1)
+pico_enable_stdio_uart(${PROJECT_NAME} 0)
+pico_enable_stdio_usb(${PROJECT_NAME} 1)
 
 # add_executable(${PROJECT_NAME}
 #     ${BLUEPAD32_ROOT}/src/main/main.c
@@ -91,8 +93,8 @@ pico_enable_stdio_usb(MiniRobo_Motor_Control 1)
 add_subdirectory("${BLUEPAD32_ROOT}/src/components/bluepad32" libbluepad32)
 target_include_directories(bluepad32 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
-target_include_directories(MiniRobo_Motor_Control PRIVATE
-    MiniRobo_Motor_Control
+target_include_directories(${PROJECT_NAME} PRIVATE
+    ${PROJECT_NAME}
     ${BLUEPAD32_ROOT}/src
     ${BLUEPAD32_ROOT}/examples/pico_w/src
     ${BLUEPAD32_ROOT}/src/components/bluepad32/include
@@ -108,15 +110,13 @@ target_include_directories(MiniRobo_Motor_Control PRIVATE
 # so that libbluepad32 can include them
 include_directories(${BTSTACK_ROOT}/src
     ${BLUEPAD32_ROOT}/examples/pico_w/src
-    MiniRobo_Motor_Control)
+    ${PROJECT_NAME})
 
 # Needed when using BTstack from our branch
 include_directories(${BTSTACK_ROOT}/3rd-party/bluedroid/encoder/include)
 include_directories(${BTSTACK_ROOT}/3rd-party/bluedroid/decoder/include)
-# Need for certain IDEs, like CLion. Otherwise it won't find btstack
-include_directories(${PICO_SDK_PATH}/src/rp2_common/hardware_pwm/include)
 
-target_link_libraries(MiniRobo_Motor_Control PUBLIC
+target_link_libraries(${PROJECT_NAME} PUBLIC
     pico_stdlib
     hardware_pwm
     pico_cyw43_arch_none
@@ -125,8 +125,8 @@ target_link_libraries(MiniRobo_Motor_Control PUBLIC
     bluepad32
 )
 
-pico_enable_stdio_usb(MiniRobo_Motor_Control 1)
-pico_enable_stdio_uart(MiniRobo_Motor_Control 0)
+pico_enable_stdio_usb(${PROJECT_NAME} 1)
+pico_enable_stdio_uart(${PROJECT_NAME} 0)
 
 # create map/bin/hex/uf2 file in addition to ELF.
-pico_add_extra_outputs(MiniRobo_Motor_Control)
+pico_add_extra_outputs(${PROJECT_NAME})

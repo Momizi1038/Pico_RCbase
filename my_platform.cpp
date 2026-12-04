@@ -74,7 +74,7 @@ static void my_platform_init(int argc, const char** argv) {
 }
 
 //コントローラーのデータを取得されたときに実行される関数
-//メインの制御を書く場所(void main()と同じ機能)
+//メインの制御を書く場所(void main()とだいたい同じ機能)
 void my_platform_main(uni_hid_device_t* d, uni_gamepad_t* gp){
     if((gp->misc_buttons & MISC_BUTTON_SYSTEM) == true){
         if(click_ps == false){
