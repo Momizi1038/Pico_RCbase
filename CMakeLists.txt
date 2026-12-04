@@ -13,9 +13,9 @@ if(WIN32)
 else()
     set(USERHOME $ENV{HOME})
 endif()
-set(sdkVersion 2.2.0)
-set(toolchainVersion 14_2_Rel1)
-set(picotoolVersion 2.2.0)
+set(sdkVersion 2.3.1)
+set(toolchainVersion 15_2_Rel1)
+set(picotoolVersion 2.3.1)
 set(picoVscode ${USERHOME}/.pico-sdk/cmake/pico-vscode.cmake)
 if (EXISTS ${picoVscode})
     include(${picoVscode})
@@ -40,15 +40,16 @@ else()
     set(PICO_BOARD "pico_w")
 endif()
 
-if(NOT DEFINED BTSTACK_ROOT)
-    set(BTSTACK_ROOT ${BLUEPAD32_ROOT}/external/btstack)
-endif()
-message(STATUS "Using BTSTACK_ROOT: ${BTSTACK_ROOT}")
-set(PICO_BTSTACK_PATH ${BTSTACK_ROOT})
-if(EXISTS "${BTSTACK_ROOT}/src/hci_event_builder.c")
-    set(BTSTACK_MISSING_SOURCES
-        ${BTSTACK_ROOT}/src/hci_event_builder.c
-    )
+if(DEFINED BTSTACK_ROOT)
+    message(STATUS "Using custom BTSTACK_ROOT: ${BTSTACK_ROOT}")
+    set(PICO_BTSTACK_PATH ${BTSTACK_ROOT})
+    if(EXISTS "${BTSTACK_ROOT}/src/hci_event_builder.c")
+        set(BTSTACK_MISSING_SOURCES
+            ${BTSTACK_ROOT}/src/hci_event_builder.c
+        )
+    endif()
+else()
+    set(BTSTACK_ROOT ${PICO_SDK_PATH}/lib/btstack)
 endif()
 
 # initialize the SDK based on PICO_SDK_PATH
@@ -65,17 +66,6 @@ add_executable(${PROJECT_NAME} Motor_Control_main.c
 
 # initialize the Raspberry Pi Pico SDK
 pico_sdk_init()
-
-if(NOT EXISTS "${PICO_BTSTACK_PATH}/src/ble/gatt-service/hids_client.c"
-   AND EXISTS "${PICO_BTSTACK_PATH}/src/ble/gatt-service/hids_host.c")
-    get_target_property(BTSTACK_BLE_SOURCES pico_btstack_ble INTERFACE_SOURCES)
-    list(REMOVE_ITEM BTSTACK_BLE_SOURCES
-        "${PICO_BTSTACK_PATH}/src/ble/gatt-service/hids_client.c")
-    list(APPEND BTSTACK_BLE_SOURCES
-        "${PICO_BTSTACK_PATH}/src/ble/gatt-service/hids_host.c")
-    set_property(TARGET pico_btstack_ble PROPERTY INTERFACE_SOURCES
-        "${BTSTACK_BLE_SOURCES}")
-endif()
 
 pico_set_program_name(${PROJECT_NAME} "${PROJECT_NAME}")
 pico_set_program_version(${PROJECT_NAME} "0.1")
