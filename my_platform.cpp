@@ -20,6 +20,8 @@ bool turn_mode = false;
 
 #define MAX_SPEED 500
 #define DIV_MOTOR 10
+
+//モーターを制御するためのおまじない（モーター１つごとに必要）
 MotorPWM motor1;
 
 // Sanity check
@@ -56,7 +58,56 @@ static void my_platform_init(int argc, const char** argv) {
     uni_gamepad_set_mappings(&mappings);
 #endif
 
-    motor1.MotorPWM_init(MOTOR_R_A, MOTOR_R_B, MAX_SPEED, DIV_MOTOR);
+    //ボード初期化時に１度だけ実行されるコード(void setup()と同じ機能)
+
+    bool motor_init_faild = false;
+    //モーターを制御するためのおまじない（モーター１つごとに必要）
+    //(モタドラにつながるピン番号1, モタドラにつながるピン番号2, タイマカウンタ最大値, 分周比)
+    motor_init_faild = motor_init_faild || !motor1.MotorPWM_init(MOTOR_R_A, MOTOR_R_B, MAX_SPEED, DIV_MOTOR);
+
+    if(motor_init_faild){
+        printf("motor_init Err\n stop code\n");
+        while(true){
+            sleep_ms(500);
+        }
+    }
+}
+
+//コントローラーのデータを取得されたときに実行される関数
+//メインの制御を書く場所(void main()と同じ機能)
+void my_platform_main(uni_hid_device_t* d, uni_gamepad_t* gp){
+    if((gp->misc_buttons & MISC_BUTTON_SYSTEM) == true){
+        if(click_ps == false){
+            turn_mode = !turn_mode;
+            //LED制御
+            if(turn_mode){
+                d->report_parser.set_lightbar_color(d, 38, 182, 198);
+            }else{
+                d->report_parser.set_lightbar_color(d, 255, 0, 127);
+            }
+        }
+        click_ps = true;
+    }else{
+        click_ps = false;
+    }
+
+    //モーター制御
+    if(turn_mode){
+        static int speed = 0;
+        speed = gp->axis_ry;
+
+        if(speed > -40 && speed < 40)motor1.set_duty(0,0);
+        if(speed > 0){
+            //PWMピンのduty比を変更する関数(AをOFFにするカウンタ値, BをOFFにするカウンタ値)
+            //duty比 = 設定したカウンタ値 / 最大カウンタ値(initで設定したもの)
+            motor1.set_duty(0,speed);
+        }else{
+            motor1.set_duty(-speed,0);
+        }
+    }else{
+        motor1.set_duty(0,0);
+    }
+
 }
 
 static void my_platform_on_init_complete(void) {
@@ -118,58 +169,13 @@ static void my_platform_on_controller_data(uni_hid_device_t* d, uni_controller_t
     static uni_controller_t prev = {};
     uni_gamepad_t* gp;
 
-    // Used to prevent spamming the log, but should be removed in production.
-    //    if (memcmp(&prev, ctl, sizeof(*ctl)) == 0) {
-    //        return;
-    //    }
     prev = *ctl;
-    // Print device Id before dumping gamepad.
-    //logi("(%p) id=%d ", d, uni_hid_device_get_idx_for_instance(d));
     uni_controller_dump(ctl);
 
     switch (ctl->klass) {
         case UNI_CONTROLLER_CLASS_GAMEPAD:
-            gp = &ctl->gamepad;
 
-
-            //turn_mode = true;
-            if((gp->misc_buttons & MISC_BUTTON_SYSTEM) == true){
-                if(click_ps == false){
-                    turn_mode = !turn_mode;
-                    //LED制御
-                    if(turn_mode){
-                        // motor_start(0);
-                        // motor_start(1);
-                        d->report_parser.set_lightbar_color(d, 38, 182, 198);
-                    }else{
-                        // motor_stop(0);
-                        // motor_stop(1);
-                        d->report_parser.set_lightbar_color(d, 255, 0, 127);
-                    }
-                }
-                click_ps = true;
-            }else{
-                click_ps = false;
-            }
-
-            //モーター制御
-            if(turn_mode){
-                static int speed = 0;
-                speed = gp->axis_ry;
-                if(speed > -40 && speed < 40)motor1.set_duty(0,0);
-
-                if(speed > 0){
-                    motor1.set_duty(0,speed);
-                }else{
-                    motor1.set_duty(-speed,0);
-                }
-                // motor_turn(false,-(gp->axis_ry));
-                // motor_turn(true,-(gp->axis_y));
-            }else{
-                // motor_turn(false,0);
-                // motor_turn(true,0);
-                motor1.set_duty(0,0);
-            }
+            my_platform_main(d, &ctl->gamepad);
         
             break;
         case UNI_CONTROLLER_CLASS_BALANCE_BOARD:
