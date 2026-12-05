@@ -13,6 +13,7 @@ trap pause_on_error EXIT
 
 PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 BUILD_DIR="${PROJECT_DIR}/build"
+export PICO_SDK_PATH="${PROJECT_DIR}/../pico/pico-sdk"
 
 printf 'Configuring Raspberry Pi Pico 2 W build...\n'
 cmake -S "$PROJECT_DIR" -B "$BUILD_DIR" -DPICO_BOARD=pico2_w
