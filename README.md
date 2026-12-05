@@ -4,11 +4,17 @@ Raspberry Pi Pico 2 W向けのモーター制御・Bluepad32プロジェクト�
 
 ## ビルド環境
 
-- Raspberry Pi Pico SDK 2.2.0
+- Raspberry Pi Pico SDK 2.3.1
 - Pico SDKで利用するARM GNUツールチェーン
 - CMakeとNinjaまたはMake
-- Pico SDKの場所を示す`PICO_SDK_PATH`環境変数
+- Pico SDKの場所を示す`PICO_SDK_PATH`環境変数（SDKディレクトリ内に`pico_sdk_init.cmake`があること）
 - Ubuntu/WSL2ではpicotool用の`libusb-1.0-0` (`sudo apt install libusb-1.0-0`)
+
+Pico SDK 2.3.1をインストールし、VS CodeのRaspberry Pi Pico拡張機能でそのSDKを選択してください。標準の配置先は`~/.pico-sdk/sdk/2.3.1`です。別の場所にインストールした場合は、実際のSDKディレクトリを`PICO_SDK_PATH`に設定してからビルドします。
+
+```sh
+export PICO_SDK_PATH="/path/to/pico-sdk"
+```
 
 ## ビルド
 
