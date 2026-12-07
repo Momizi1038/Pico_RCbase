@@ -13,6 +13,11 @@
 
 #define MAX_SPEED 500
 
+#define SERVO_MAX_COUNT 39999
+#define SERVO_DIV 75
+#define SERVO_DIR_MIN_COUNT 999
+#define SERVO_DIR_MAX_COUNT 4799
+
 void motor_setting();
 
 void motor_turn(bool MotorSide, int speed);
@@ -27,8 +32,10 @@ private:
 public:
     MotorPWM(void);
     bool MotorPWM_init(uint in1_pin, uint in2_pin, uint16_t max_count, uint8_t div);
+    bool PWMServo_init(uint in1_pin, uint in2_pin, float first_a_pin_dir = 0.0, float first_b_pin_dir = 0.0);
     
     void set_duty(uint16_t a_count, uint16_t b_count);
+    void set_servo_dir(float a_pin_dir, float b_pin_dir);
     void start_turn(void);
     void stop_turn(void);
 };

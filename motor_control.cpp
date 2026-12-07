@@ -25,6 +25,36 @@ void MotorPWM::set_duty(uint16_t a_count, uint16_t b_count){
     pwm_set_both_levels(this->motor_slice, a_count, b_count);
 }
 
+bool MotorPWM::PWMServo_init(uint in1_pin, uint in2_pin, float first_a_pin_dir, float first_b_pin_dir){
+    bool output = this->MotorPWM_init(in1_pin, in2_pin ,SERVO_MAX_COUNT,SERVO_DIV);
+    if(output)this->set_servo_dir(first_a_pin_dir, first_b_pin_dir);
+    return output;
+}
+
+void MotorPWM::set_servo_dir(float a_pin_dir, float b_pin_dir){
+    int a_count = 0;
+
+    if(a_pin_dir <= 0.00){ 
+        a_count = SERVO_DIR_MIN_COUNT;
+    }else if(a_pin_dir >= 180.0){
+        a_count = SERVO_DIR_MAX_COUNT;
+    }else{
+        a_count = static_cast<int>((SERVO_DIR_MAX_COUNT - SERVO_DIR_MIN_COUNT) *( a_pin_dir/180.0f)) + SERVO_DIR_MIN_COUNT;
+    }
+
+    int b_count = 0;
+
+    if(b_pin_dir <= 0.00){ 
+        b_count = SERVO_DIR_MIN_COUNT;
+    }else if(b_pin_dir >= 180.0){
+        b_count = SERVO_DIR_MAX_COUNT;
+    }else{
+        b_count = static_cast<int>((SERVO_DIR_MAX_COUNT - SERVO_DIR_MIN_COUNT) * (b_pin_dir/180.0f)) + SERVO_DIR_MIN_COUNT;
+    }
+
+    this->set_duty(a_count, b_count);
+}
+
 void MotorPWM::start_turn(void){
     pwm_set_enabled(this->motor_slice,true);
 }
