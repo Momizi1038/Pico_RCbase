@@ -23,6 +23,7 @@ bool turn_mode = false;
 
 //モーターを制御するためのおまじない（モーター１つごとに必要）
 MotorPWM motor1;
+MotorPWM servo;
 
 // Sanity check
 #ifndef CONFIG_BLUEPAD32_PLATFORM_CUSTOM
@@ -64,6 +65,7 @@ static void my_platform_init(int argc, const char** argv) {
     //モーターを制御するためのおまじない（モーター１つごとに必要）
     //(モタドラにつながるピン番号1, モタドラにつながるピン番号2, タイマカウンタ最大値, 分周比)
     motor_init_faild = motor_init_faild || !motor1.MotorPWM_init(MOTOR_R_A, MOTOR_R_B, MAX_SPEED, DIV_MOTOR);
+    motor_init_faild = motor_init_faild || !servo.PWMServo_init(8,9);
 
     if(motor_init_faild){
         printf("motor_init Err\n stop code\n");
@@ -104,6 +106,13 @@ void my_platform_main(uni_hid_device_t* d, uni_gamepad_t* gp){
         }else{
             motor1.set_duty(-speed,0);
         }
+
+        //サーボモーター制御
+        static float servo_dir = 0.0;
+        servo_dir = gp->brake / 5;
+        if(servo_dir > 180.0)servo_dir = 180.0;
+        //サーボモーターを制御する関数(A側の角度,B側の角度)角度の値域は0.0~180.0
+        servo.set_servo_dir(servo_dir, 180.0 - servo_dir);
     }else{
         motor1.set_duty(0,0);
     }
