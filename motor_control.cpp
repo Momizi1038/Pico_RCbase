@@ -13,6 +13,7 @@ bool MotorPWM::MotorPWM_init(uint in1_pin, uint in2_pin, uint16_t max_count, uin
     gpio_set_function(in2_pin, GPIO_FUNC_PWM);
 
     pwm_set_wrap(this->motor_slice, max_count);
+    this->wrap = max_count;
     pwm_set_output_polarity(this->motor_slice,false,false);
     pwm_set_clkdiv_int_frac4(this->motor_slice,div,0);
 
@@ -23,6 +24,15 @@ bool MotorPWM::MotorPWM_init(uint in1_pin, uint in2_pin, uint16_t max_count, uin
 
 void MotorPWM::set_duty(uint16_t a_count, uint16_t b_count){
     pwm_set_both_levels(this->motor_slice, a_count, b_count);
+}
+
+void MotorPWM::set_ratio(float a_ratio, float b_ratio){//0.0~1.0
+    if(a_ratio < 0)a_ratio = 0.0;
+    else if(a_ratio > 1.0)a_ratio = 1.0;
+    if(b_ratio < 0)b_ratio = 0.0;
+    else if(b_ratio > 1.0)b_ratio = 1.0;
+
+    pwm_set_both_levels(this->motor_slice, this->wrap * a_ratio, this->wrap * b_ratio);
 }
 
 bool MotorPWM::PWMServo_init(uint in1_pin, uint in2_pin, float first_a_pin_dir, float first_b_pin_dir){

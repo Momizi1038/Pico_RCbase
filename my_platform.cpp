@@ -100,11 +100,11 @@ void my_platform_main(uni_hid_device_t* d, uni_gamepad_t* gp){
 
         if(speed > -40 && speed < 40)motor1.set_duty(0,0);
         if(speed > 0){
-            //PWMピンのduty比を変更する関数(AをOFFにするカウンタ値, BをOFFにするカウンタ値)
+            //PWMピンのduty比を変更する関数(AをONにする割合, BをOFFにする割合)
             //duty比 = 設定したカウンタ値 / 最大カウンタ値(initで設定したもの)
-            motor1.set_duty(0,speed);
+            motor1.set_ratio(0,speed/512.0);
         }else{
-            motor1.set_duty(-speed,0);
+            motor1.set_ratio(-speed/512.0,0);
         }
 
         //サーボモーター制御
