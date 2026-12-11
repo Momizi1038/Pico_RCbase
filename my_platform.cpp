@@ -64,7 +64,7 @@ static void my_platform_init(int argc, const char** argv) {
     bool motor_init_faild = false;
     //モーターを制御するためのおまじない（モーター１つごとに必要）
     //(モタドラにつながるピン番号1, モタドラにつながるピン番号2, タイマカウンタ最大値, 分周比)
-    motor_init_faild = motor_init_faild || !motor1.MotorPWM_init(MOTOR_R_A, MOTOR_R_B, MAX_SPEED, DIV_MOTOR);
+    motor_init_faild = motor_init_faild || !motor1.MotorPWM_init(9, 10, MAX_SPEED, DIV_MOTOR);
     motor_init_faild = motor_init_faild || !servo.PWMServo_init(8,9);
 
     if(motor_init_faild){
